@@ -2,7 +2,10 @@
 
 Autenticación en dos pasos para el login de WordPress mediante códigos TOTP
 (Google Authenticator, Authy, Microsoft Authenticator…) y códigos de recuperación de un solo uso.
-Sin librerías externas; compatible con WordPress 4.5 y PHP 5.6.
+Compatible con WordPress 4.5 y PHP 5.6. La única dependencia es la librería JavaScript
+[qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4 (MIT), incluida en `js/qrcode.js`
+para dibujar el código QR (copia local verificada con el checksum de npm; no se carga desde un CDN
+para que ningún script de terceros tenga acceso a la página que muestra el secreto).
 
 Está en `wp-content/mu-plugins/`, por lo que siempre está activo y no depende del tema.
 
@@ -15,12 +18,14 @@ Está en `wp-content/mu-plugins/`, por lo que siempre está activo y no depende 
 | `class-tickalo-2fa-user.php` | Estado por usuario (user meta), códigos de recuperación, protección contra reutilización y bloqueo |
 | `class-tickalo-2fa-login.php` | Segundo paso del login (filtro `authenticate`, prioridad 99) |
 | `class-tickalo-2fa-profile.php` | Sección del perfil para activar/desactivar el 2FA y aviso para administradores |
+| `js/qrcode.js` | Librería qrcode-generator 1.4.4 (sin modificar) |
+| `js/tickalo-2fa-qr.js` | Dibuja el QR en el perfil a partir de la URI `otpauth://` (en el navegador) |
 | `tests/totp-test.php` | Test de línea de comandos con los vectores de la RFC 6238 |
 
 ## Uso
 
 1. Inicia sesión y ve a **Usuarios → Tu perfil → Verificación en dos pasos (2FA)**.
-2. Añade la clave que se muestra en la aplicación de autenticación, escribe el código de 6 dígitos y guarda.
+2. Escanea el código QR con la aplicación de autenticación (o escribe la clave a mano), introduce el código de 6 dígitos y guarda.
 3. Guarda los 8 códigos de recuperación (solo se muestran una vez).
 
 Los administradores sin 2FA ven un aviso en wp-admin. El 2FA se activa de forma voluntaria por usuario.

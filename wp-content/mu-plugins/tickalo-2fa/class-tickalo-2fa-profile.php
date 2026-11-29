@@ -12,11 +12,27 @@ class Tickalo_2FA_Profile {
 	const CODES_TTL    = 600;
 	const SECTION_ID   = 'tickalo-2fa';
 
+	const QRCODE_LIB_VERSION = '1.4.4'; // Bundled locally: no CDN on a page that shows the secret.
+	const ASSETS_VERSION     = '1.1.0';
+
 	public static function init() {
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_scripts' ) );
 		add_action( 'show_user_profile', array( __CLASS__, 'render' ) );
 		add_action( 'edit_user_profile', array( __CLASS__, 'render' ) );
 		add_action( 'user_profile_update_errors', array( __CLASS__, 'save' ), 10, 3 );
 		add_action( 'admin_notices', array( __CLASS__, 'admin_notice' ) );
+	}
+
+	/**
+	 * QR scripts only on "Your profile" while 2FA is still being set up.
+	 */
+	public static function enqueue_scripts( $hook ) {
+		if ( 'profile.php' !== $hook || Tickalo_2FA_User::is_enabled( get_current_user_id() ) ) {
+			return;
+		}
+
+		wp_enqueue_script( 'tickalo-2fa-qrcode', plugins_url( 'js/qrcode.js', __FILE__ ), array(), self::QRCODE_LIB_VERSION, true );
+		wp_enqueue_script( 'tickalo-2fa-qr', plugins_url( 'js/tickalo-2fa-qr.js', __FILE__ ), array( 'tickalo-2fa-qrcode' ), self::ASSETS_VERSION, true );
 	}
 
 	public static function render( $user ) {
@@ -114,7 +130,9 @@ class Tickalo_2FA_Profile {
 			<tr>
 				<th><?php esc_html_e( '1. Añade la cuenta', 'mp-profit' ); ?></th>
 				<td>
-					<p><?php esc_html_e( 'En tu aplicación de autenticación (Google Authenticator, Authy, Microsoft Authenticator…) elige "Introducir clave de configuración" y escribe esta clave:', 'mp-profit' ); ?></p>
+					<p><?php esc_html_e( 'Escanea este código QR con tu aplicación de autenticación (Google Authenticator, Authy, Microsoft Authenticator…):', 'mp-profit' ); ?></p>
+					<div id="tickalo-2fa-qr" data-uri="<?php echo esc_attr( $uri ); ?>"></div>
+					<p><?php esc_html_e( 'Si no puedes escanearlo, elige "Introducir clave de configuración" en la aplicación y escribe esta clave:', 'mp-profit' ); ?></p>
 					<p><code style="font-size:1.2em;letter-spacing:1px;"><?php echo esc_html( trim( chunk_split( $secret, 4, ' ' ) ) ); ?></code></p>
 					<p class="description"><?php esc_html_e( 'Tipo: basada en tiempo. Desde el móvil también puedes pulsar:', 'mp-profit' ); ?>
 						<a href="<?php echo esc_attr( $uri ); ?>"><?php esc_html_e( 'abrir en la aplicación', 'mp-profit' ); ?></a></p>
