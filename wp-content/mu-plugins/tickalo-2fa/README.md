@@ -1,47 +1,47 @@
 # Tickalo 2FA (must-use plugin)
 
-Two-factor authentication for the WordPress login using TOTP codes
-(Google Authenticator, Authy, Microsoft Authenticator…) plus one-time recovery codes.
-No external libraries; compatible with WordPress 4.5 and PHP 5.6.
+Autenticación en dos pasos para el login de WordPress mediante códigos TOTP
+(Google Authenticator, Authy, Microsoft Authenticator…) y códigos de recuperación de un solo uso.
+Sin librerías externas; compatible con WordPress 4.5 y PHP 5.6.
 
-It lives in `wp-content/mu-plugins/` so it is always active and does not depend on the theme.
+Está en `wp-content/mu-plugins/`, por lo que siempre está activo y no depende del tema.
 
-## Files
+## Archivos
 
-| File | Responsibility |
+| Archivo | Responsabilidad |
 |---|---|
-| `../tickalo-2fa.php` | Loader (mu-plugins only auto-load top-level files) and emergency switch |
-| `class-tickalo-2fa-totp.php` | RFC 6238 TOTP + Base32 |
-| `class-tickalo-2fa-user.php` | Per-user state (user meta), recovery codes, replay protection, lockout |
-| `class-tickalo-2fa-login.php` | Second login step (`authenticate` filter, priority 99) |
-| `class-tickalo-2fa-profile.php` | Profile section to enable/disable 2FA, admin reminder notice |
-| `tests/totp-test.php` | CLI test with RFC 6238 vectors |
+| `../tickalo-2fa.php` | Cargador (los mu-plugins solo cargan los archivos del primer nivel) e interruptor de emergencia |
+| `class-tickalo-2fa-totp.php` | TOTP según la RFC 6238 + Base32 |
+| `class-tickalo-2fa-user.php` | Estado por usuario (user meta), códigos de recuperación, protección contra reutilización y bloqueo |
+| `class-tickalo-2fa-login.php` | Segundo paso del login (filtro `authenticate`, prioridad 99) |
+| `class-tickalo-2fa-profile.php` | Sección del perfil para activar/desactivar el 2FA y aviso para administradores |
+| `tests/totp-test.php` | Test de línea de comandos con los vectores de la RFC 6238 |
 
-## Usage
+## Uso
 
-1. Log in and go to **Users → Your profile → Verificación en dos pasos (2FA)**.
-2. Add the key shown to the authenticator app, type the 6-digit code and save.
-3. Store the 8 recovery codes shown (displayed only once).
+1. Inicia sesión y ve a **Usuarios → Tu perfil → Verificación en dos pasos (2FA)**.
+2. Añade la clave que se muestra en la aplicación de autenticación, escribe el código de 6 dígitos y guarda.
+3. Guarda los 8 códigos de recuperación (solo se muestran una vez).
 
-Administrators without 2FA see a reminder notice in wp-admin. 2FA is opt-in per user.
+Los administradores sin 2FA ven un aviso en wp-admin. El 2FA se activa de forma voluntaria por usuario.
 
-## Security behaviour
+## Comportamiento de seguridad
 
-- The auth cookie is only set after the code is verified. The pending login is stored
-  in a transient (5 min) keyed by a hash of a random 256-bit token.
-- 5 wrong codes per login attempt invalidate it; 10 failures per user in 15 min lock the second step.
-- A TOTP code cannot be reused (last used time step is stored). Recovery codes are stored hashed.
-- XML-RPC (and any non-interactive login) is rejected for users with 2FA enabled.
-- Disabling 2FA or regenerating recovery codes requires a valid current code.
-- Works with iThemes Security "Hide Backend" (custom login slug).
-- The TOTP secret is stored in plain user meta (same approach as the official Two Factor plugin).
+- La cookie de sesión solo se crea después de verificar el código. El login pendiente se guarda
+  en un transient (5 min) cuya clave es un hash de un token aleatorio de 256 bits.
+- 5 códigos erróneos invalidan ese intento de login; 10 fallos por usuario en 15 min bloquean el segundo paso.
+- Un código TOTP no puede reutilizarse (se guarda el último intervalo de tiempo usado). Los códigos de recuperación se guardan como hash.
+- El login por XML-RPC (y cualquier login no interactivo) se rechaza para usuarios con 2FA activado.
+- Desactivar el 2FA o regenerar los códigos de recuperación requiere un código válido.
+- Funciona con la opción "Hide Backend" de iThemes Security (slug de login personalizado).
+- El secreto TOTP se guarda sin cifrar en user meta (igual que el plugin oficial Two Factor).
 
-## Lockout recovery
+## Recuperar el acceso
 
-- Use a recovery code in the login form.
-- Another administrator can disable 2FA from **Users → Edit user**.
-- Last resort: add `define( 'TICKALO_2FA_DISABLED', true );` to `wp-config.php`, log in,
-  fix the account and remove the constant.
+- Usa un código de recuperación en el formulario de login.
+- Otro administrador puede desactivar el 2FA desde **Usuarios → Editar usuario**.
+- Último recurso: añade `define( 'TICKALO_2FA_DISABLED', true );` a `wp-config.php`, inicia sesión,
+  arregla la cuenta y elimina la constante.
 
 ## Tests
 
